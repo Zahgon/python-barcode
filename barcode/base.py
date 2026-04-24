@@ -37,11 +37,7 @@ class Barcode:
         raise NotImplementedError
 
     def to_ascii(self) -> str:
-        code_list = self.build()
-        if not len(code_list) == 1:
-            raise RuntimeError("Code list must contain a single element.")
-        code = code_list[0]
-        return code.replace("1", "X").replace("0", " ")
+        pass
 
     def __repr__(self) -> str:
         return f"<{self.__class__.__name__}({self.get_fullcode()!r})>"
@@ -72,9 +68,7 @@ class Barcode:
 
         :returns: The full filename with extension.
         """
-        output = self.render(options, text) if text else self.render(options)
-
-        return self.writer.save(filename, output)
+        pass
 
     def write(
         self,
@@ -89,8 +83,7 @@ class Barcode:
         :param options: The same as in `self.render`.
         :param text: Text to render under the barcode.
         """
-        output = self.render(options, text)
-        self.writer.write(output, fp)
+        pass
 
     def render(self, writer_options: dict | None = None, text: str | None = None):
         """Renders the barcode using `self.writer`.
@@ -100,16 +93,4 @@ class Barcode:
 
         :returns: Output of the writers render method.
         """
-        options = self.default_writer_options.copy()
-        options.update(writer_options or {})
-        if options["write_text"] or text is not None:
-            if text is not None:
-                options["text"] = text
-            else:
-                options["text"] = self.get_fullcode()
-        self.writer.set_options(options)
-        code_list = self.build()
-        if not len(code_list) == 1:
-            raise RuntimeError("Code list must contain a single element.")
-        code = code_list[0]
-        return self.writer.render([code])
+        pass

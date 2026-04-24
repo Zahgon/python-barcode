@@ -28,16 +28,7 @@ MIN_QUIET_ZONE = 2.54
 
 
 def check_code(code: str, name: str, allowed: Collection[str]) -> None:
-    wrong = []
-    for char in code:
-        if char not in allowed:
-            wrong.append(char)
-    if wrong:
-        raise IllegalCharacterError(
-            "The following characters are not valid for {name}: {wrong}".format(
-                name=name, wrong=", ".join(wrong)
-            )
-        )
+    pass
 
 
 class Code39(Barcode):
@@ -64,29 +55,16 @@ class Code39(Barcode):
 
     def get_fullcode(self) -> str:
         """:returns: The full code as it will be encoded."""
-        return self.code
+        pass
 
     def calculate_checksum(self) -> str:
-        check = sum(code39.MAP[x][0] for x in self.code) % 43
-        for k, v in code39.MAP.items():
-            if check == v[0]:
-                return k
-        raise RuntimeError(
-            "All possible values for the checksum should have been included in the map."
-        )
+        pass
 
     def build(self) -> list[str]:
-        chars = [code39.EDGE]
-        for char in self.code:
-            chars.append(code39.MAP[char][1])
-        chars.append(code39.EDGE)
-        result = code39.MIDDLE.join(chars)
-        return [result]
+        pass
 
     def render(self, writer_options=None, text=None):
-        options = {"module_width": MIN_SIZE, "quiet_zone": MIN_QUIET_ZONE}
-        options.update(writer_options or {})
-        return super().render(options, text)
+        pass
 
 
 class PZN7(Code39):
@@ -116,15 +94,10 @@ class PZN7(Code39):
         super().__init__(f"PZN-{self.pzn}", writer, add_checksum=False)
 
     def get_fullcode(self):
-        return f"PZN-{self.pzn}"
+        pass
 
     def calculate_checksum(self):
-        sum_ = sum(int(x) * int(y) for x, y in enumerate(self.pzn, start=2))
-        checksum = sum_ % 11
-        if checksum == 10:
-            raise BarcodeError("Checksum can not be 10 for PZN.")
-
-        return checksum
+        pass
 
 
 class PZN8(PZN7):
@@ -162,22 +135,13 @@ class Code128(Barcode):
 
     @property
     def encoded(self) -> list[int]:
-        return self._build()
+        pass
 
     def get_fullcode(self) -> str:
-        return self.code
+        pass
 
     def _new_charset(self, which: Literal["A", "B", "C"]) -> list[int]:
-        if which == self._charset:
-            raise ValueError(f"Already in charset {which}")
-        if which == "A":
-            code = self._convert("TO_A")
-        elif which == "B":
-            code = self._convert("TO_B")
-        elif which == "C":
-            code = self._convert("TO_C")
-        self._charset = which
-        return [code]
+        pass
 
     # to be redefined in subclass if required
     def _is_char_fnc1_char(self, char):
@@ -187,45 +151,10 @@ class Code128(Barcode):
         specification and it is defined just the same for all encodings therefore this
         sign should be treated in a special way.
         """
-        return False
+        pass
 
     def _maybe_switch_charset(self, pos: int) -> list[int]:
-        char = self.code[pos]
-        next_ = self.code[pos : pos + 10]
-
-        def look_next() -> bool:
-            digits = 0
-            for c in next_:
-                if c.isdigit():
-                    digits += 1
-                else:
-                    break
-            return digits > 3
-
-        codes: list[int] = []
-        if self._charset == "C" and not char.isdigit():
-            if self._is_char_fnc1_char(char) and not self._digit_buffer:
-                return codes
-            if char in code128.B:
-                codes = self._new_charset("B")
-            elif char in code128.A:
-                codes = self._new_charset("A")
-            assert self._charset != "C"
-            if len(self._digit_buffer) == 1:
-                # Flush the remaining single digit from the buffer
-                codes.append(self._convert(self._digit_buffer[0]))
-                self._digit_buffer = ""
-        elif self._charset == "B":
-            if look_next():
-                codes = self._new_charset("C")
-            elif char not in code128.B and char in code128.A:
-                codes = self._new_charset("A")
-        elif self._charset == "A":
-            if look_next():
-                codes = self._new_charset("C")
-            elif char not in code128.A and char in code128.B:
-                codes = self._new_charset("B")
-        return codes
+        pass
 
     def _convert(self, char: str) -> int:
         """Convert a character to a code number for the current charset.
@@ -233,17 +162,7 @@ class Code128(Barcode):
         NOTE: encoding digits with charset C requires buffering and is not supported
         here. Use _convert_or_buffer instead.
         """
-        if self._charset == "A":
-            return code128.A[char]
-        if self._charset == "B":
-            return code128.B[char]
-        if self._charset == "C":
-            if char in ["TO_A", "TO_B"]:
-                return code128.C[char]
-            raise RuntimeError("Use _convert_or_buffer for charset C.")
-        raise RuntimeError(
-            f"Character {char} could not be converted in charset {self._charset}."
-        )
+        pass
 
     def _convert_or_buffer(self, char: str) -> int | None:
         """Convert a character to a code number for the current charset.
@@ -251,61 +170,22 @@ class Code128(Barcode):
         If charset C is active then digits are encoded in pairs. When the first digit
         is encountered, it is buffered and None is returned.
         """
-        if self._charset != "C":
-            return self._convert(char)
-        if char in code128.C:
-            return code128.C[char]
-        if char.isdigit():
-            self._digit_buffer += char
-            if len(self._digit_buffer) == 1:
-                # Wait for the second digit to group in pairs
-                return None
-            assert len(self._digit_buffer) == 2
-            value = int(self._digit_buffer)
-            self._digit_buffer = ""
-            return value
-        raise RuntimeError(f"Character {char} could not be converted in charset C.")
+        pass
 
     def _try_to_optimize(self, encoded: list[int]) -> list[int]:
-        if encoded[1] in code128.TO:
-            encoded[:2] = [code128.TO[encoded[1]]]
-        return encoded
+        pass
 
     def _calculate_checksum(self, encoded: list[int]) -> int:
-        cs = [encoded[0]]
-        for i, code_num in enumerate(encoded[1:], start=1):
-            cs.append(i * code_num)
-        return sum(cs) % 103
+        pass
 
     def _build(self) -> list[int]:
-        encoded: list[int] = [code128.START_CODES[self._charset]]
-        for i, char in enumerate(self.code):
-            encoded.extend(self._maybe_switch_charset(i))
-            code_num = self._convert_or_buffer(char)
-            if code_num is not None:
-                encoded.append(code_num)
-        # If we finish in charset C with a single digit remaining in the buffer,
-        # switch to charset B and flush out the buffer.
-        if len(self._digit_buffer) == 1:
-            encoded.extend(self._new_charset("B"))
-            encoded.append(self._convert(self._digit_buffer[0]))
-            self._digit_buffer = ""
-        return self._try_to_optimize(encoded)
+        pass
 
     def build(self) -> list[str]:
-        encoded = self._build()
-        encoded.append(self._calculate_checksum(encoded))
-        code = ""
-        for code_num in encoded:
-            code += code128.CODES[code_num]
-        code += code128.STOP
-        code += "11"
-        return [code]
+        pass
 
     def render(self, writer_options=None, text=None):
-        options = {"module_width": MIN_SIZE, "quiet_zone": MIN_QUIET_ZONE}
-        options.update(writer_options or {})
-        return super().render(options, text)
+        pass
 
 
 class Gs1_128(Code128):  # noqa: N801
@@ -325,10 +205,10 @@ class Gs1_128(Code128):  # noqa: N801
         super().__init__(code, writer)
 
     def get_fullcode(self):
-        return super().get_fullcode()[1:]
+        pass
 
     def _is_char_fnc1_char(self, char):
-        return char == self.FNC1_CHAR
+        pass
 
 
 # For pre 0.8 compatibility

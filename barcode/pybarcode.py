@@ -13,37 +13,11 @@ IMG_FORMATS = ("BMP", "GIF", "JPEG", "MSP", "PCX", "PNG", "TIFF", "XBM")
 
 
 def list_types(args, parser=None) -> None:
-    print("\npython-barcode available barcode formats:")
-    print(", ".join(barcode.PROVIDED_BARCODES))
-    print("\n")
-    print("Available image formats")
-    print("Standard: svg")
-    if ImageWriter is not None:
-        print("Pillow:", ", ".join(IMG_FORMATS))
-    else:
-        print("Pillow: disabled")
-    print("\n")
+    pass
 
 
 def create_barcode(args, parser) -> None:
-    args.type = args.type.upper()
-    if args.type != "SVG" and args.type not in IMG_FORMATS:
-        parser.error(f"Unknown type {args.type}. Try list action for available types.")
-    args.barcode = args.barcode.lower()
-    if args.barcode not in barcode.PROVIDED_BARCODES:
-        parser.error(
-            f"Unknown barcode {args.barcode}. Try list action for available barcodes."
-        )
-    if args.type != "SVG":
-        assert ImageWriter is not None
-        opts = {"format": args.type}
-        writer: BaseWriter = ImageWriter()
-    else:
-        opts = {"compress": args.compress}
-        writer = SVGWriter()
-    out = os.path.normpath(os.path.abspath(args.output))
-    name = barcode.generate(args.barcode, args.code, writer, out, opts, args.text)
-    print(f"New barcode saved as {name}.")
+    pass
 
 
 def main() -> None:

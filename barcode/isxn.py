@@ -76,11 +76,7 @@ class InternationalStandardBookNumber10(InternationalStandardBookNumber13):
         self.isbn10 = f"{isbn}{self._calculate_checksum()}"
 
     def _calculate_checksum(self):
-        tmp = sum(x * int(y) for x, y in enumerate(self.isbn10[:9], start=1)) % 11
-        if tmp == 10:
-            return "X"
-
-        return tmp
+        pass
 
     def __str__(self) -> str:
         return self.isbn10
@@ -109,18 +105,10 @@ class InternationalStandardSerialNumber(EuropeanArticleNumber13):
         super().__init__(self.make_ean(), writer)
 
     def _calculate_checksum(self):
-        tmp = (
-            11
-            - sum(x * int(y) for x, y in enumerate(reversed(self.issn[:7]), start=2))
-            % 11
-        )
-        if tmp == 10:
-            return "X"
-
-        return tmp
+        pass
 
     def make_ean(self):
-        return f"977{self.issn[:7]}00{self._calculate_checksum()}"
+        pass
 
     def __str__(self) -> str:
         return self.issn

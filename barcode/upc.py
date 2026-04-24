@@ -54,10 +54,7 @@ class UniversalProductCodeA(Barcode):
         return self.upc
 
     def get_fullcode(self):
-        if self.ean:
-            return "0" + self.upc
-
-        return self.upc
+        pass
 
     def calculate_checksum(self):
         """Calculates the checksum for UPCA/UPC codes
@@ -65,18 +62,7 @@ class UniversalProductCodeA(Barcode):
         :return: The checksum for 'self.upc'
         :rtype: int
         """
-
-        def sum_(x, y):
-            return int(x) + int(y)
-
-        upc = self.upc[0 : self.digits]
-        oddsum = reduce(sum_, upc[::2])
-        evensum = reduce(sum_, upc[1::2])
-        check = (evensum + oddsum * 3) % 10
-        if check == 0:
-            return 0
-
-        return 10 - check
+        pass
 
     def build(self) -> list[str]:
         """Builds the barcode pattern from 'self.upc'
@@ -84,36 +70,17 @@ class UniversalProductCodeA(Barcode):
         :return: The pattern as string
         :rtype: List containing the string as a single element
         """
-        code = _upc.EDGE[:]
-
-        for _i, number in enumerate(self.upc[0:6]):
-            code += _upc.CODES["L"][int(number)]
-
-        code += _upc.MIDDLE
-
-        for number in self.upc[6:]:
-            code += _upc.CODES["R"][int(number)]
-
-        code += _upc.EDGE
-
-        return [code]
+        pass
 
     def to_ascii(self) -> str:
         """Returns an ascii representation of the barcode.
 
         :rtype: str
         """
-
-        code_list = self.build()
-        if len(code_list) != 1:
-            raise RuntimeError("Code list must contain a single element.")
-        code = code_list[0]
-        return code.replace("1", "|").replace("0", "_")
+        pass
 
     def render(self, writer_options=None, text=None):
-        options = {"module_width": 0.33}
-        options.update(writer_options or {})
-        return super().render(options, text)
+        pass
 
 
 UPCA = UniversalProductCodeA

@@ -95,20 +95,11 @@ def get(
     :param options: Additional options to be passed on to the barcode when
         generating.
     """
-    options = options or {}
-    barcode: type[Barcode]
-    try:
-        barcode = __BARCODE_MAP[name.lower()]
-    except KeyError as e:
-        raise BarcodeNotFoundError(f"The barcode {name!r} is not known.") from e
-    if code is not None:
-        return barcode(code, writer, **options)
-
-    return barcode
+    pass
 
 
 def get_class(name: str) -> type[Barcode]:
-    return get_barcode(name)
+    pass
 
 
 def generate(
@@ -129,24 +120,7 @@ def generate(
     :param writer_options: Options to pass on to the writer instance.
     :param text: Text to render under the barcode.
     """
-    from barcode.base import Barcode
-
-    if output is None:
-        raise TypeError("'output' cannot be None")
-
-    writer = writer or Barcode.default_writer()
-    writer.set_options(writer_options or {})
-
-    barcode = get(name, code, writer)
-
-    if isinstance(output, str):
-        return barcode.save(output, writer_options, text)
-    if isinstance(output, os.PathLike):
-        with open(output, "wb") as fp:
-            barcode.write(fp, writer_options, text)
-        return None
-    barcode.write(output, writer_options, text)
-    return None
+    pass
 
 
 get_barcode = get

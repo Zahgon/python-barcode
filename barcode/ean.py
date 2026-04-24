@@ -81,9 +81,7 @@ class EuropeanArticleNumber13(Barcode):
         return self.ean
 
     def get_fullcode(self) -> str:
-        if self.guardbar:
-            return self.ean[0] + " " + self.ean[1:7] + " " + self.ean[7:] + " >"
-        return self.ean
+        pass
 
     def calculate_checksum(self, value: str | None = None) -> int:
         """Calculates and returns the checksum for EAN13-Code.
@@ -91,12 +89,7 @@ class EuropeanArticleNumber13(Barcode):
         Calculates the checksum for the supplied `value` (if any) or for this barcode's
         internal ``self.ean`` property.
         """
-
-        ean_without_checksum = value or self.ean[: self.digits]
-
-        evensum = sum(int(x) for x in ean_without_checksum[-2::-2])
-        oddsum = sum(int(x) for x in ean_without_checksum[-1::-2])
-        return (10 - ((evensum + oddsum * 3) % 10)) % 10
+        pass
 
     def build(self) -> list[str]:
         """Builds the barcode pattern from `self.ean`.
@@ -104,31 +97,17 @@ class EuropeanArticleNumber13(Barcode):
         :returns: The pattern as string
         :rtype: List containing the string as a single element
         """
-        code = self.EDGE[:]
-        pattern = _ean.LEFT_PATTERN[int(self.ean[0])]
-        for i, number in enumerate(self.ean[1:7]):
-            code += _ean.CODES[pattern[i]][int(number)]
-        code += self.MIDDLE
-        for number in self.ean[7:]:
-            code += _ean.CODES["C"][int(number)]
-        code += self.EDGE
-        return [code]
+        pass
 
     def to_ascii(self) -> str:
         """Returns an ascii representation of the barcode.
 
         :rtype: String
         """
-        code_list = self.build()
-        if not len(code_list) == 1:
-            raise RuntimeError("Code list must contain a single element.")
-        code = code_list[0]
-        return code.replace("G", "|").replace("1", "|").replace("0", " ")
+        pass
 
     def render(self, writer_options: dict | None = None, text: str | None = None):
-        options = {"module_width": SIZES["SC2"]}
-        options.update(writer_options or {})
-        return super().render(options, text)
+        pass
 
 
 class EuropeanArticleNumber13WithGuard(EuropeanArticleNumber13):
@@ -178,19 +157,10 @@ class EuropeanArticleNumber8(EuropeanArticleNumber13):
 
         :returns: A list containing the string as a single element
         """
-        code = self.EDGE[:]
-        for number in self.ean[:4]:
-            code += _ean.CODES["A"][int(number)]
-        code += self.MIDDLE
-        for number in self.ean[4:]:
-            code += _ean.CODES["C"][int(number)]
-        code += self.EDGE
-        return [code]
+        pass
 
     def get_fullcode(self):
-        if self.guardbar:
-            return "< " + self.ean[:4] + " " + self.ean[4:] + " >"
-        return self.ean
+        pass
 
 
 class EuropeanArticleNumber8WithGuard(EuropeanArticleNumber8):
@@ -225,12 +195,7 @@ class EuropeanArticleNumber14(EuropeanArticleNumber13):
         Calculates the checksum for the supplied `value` (if any) or for this barcode's
         internal ``self.ean`` property.
         """
-
-        ean_without_checksum = value or self.ean[: self.digits]
-
-        evensum = sum(int(x) for x in ean_without_checksum[::2])
-        oddsum = sum(int(x) for x in ean_without_checksum[1::2])
-        return (10 - (((evensum * 3) + oddsum) % 10)) % 10
+        pass
 
 
 # Shortcuts
